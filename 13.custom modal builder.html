@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Custom Modal Builder</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 2.8rem;
+        }
+
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 1.2rem;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 900px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .builder-section, .preview-section {
+            background-color: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: #2c3e50;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            color: #3498db;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #3498db;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .checkbox-group, .radio-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .checkbox-item, .radio-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        input[type="checkbox"], input[type="radio"] {
+            width: auto;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        button {
+            padding: 14px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background-color: #3498db;
+            color: white;
+            flex: 1;
+        }
+
+        .btn-primary:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background-color: #2ecc71;
+            color: white;
+            flex: 1;
+        }
+
+        .btn-secondary:hover {
+            background-color: #27ae60;
+            transform: translateY(-2px);
+        }
+
+        .btn-preview {
+            background-color: #9b59b6;
+            color: white;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .btn-preview:hover {
+            background-color: #8e44ad;
+            transform: translateY(-2px);
+        }
+
+        .preview-area {
+            background-color: #f8f9fa;
+            border: 2px dashed #bdc3c7;
+            border-radius: 10px;
+            padding: 30px;
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: #7f8c8d;
+        }
+
+        .preview-area i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: #bdc3c7;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal {
+            position: absolute;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            min-width: 300px;
+            min-height: 200px;
+            overflow: hidden;
+            display: none;
+            flex-direction: column;
+        }
+
+        .modal-header {
+            padding: 20px;
+            background-color: #3498db;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: move;
+        }
+
+        .modal-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background-color 0.3s;
+        }
+
+        .modal-close:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .modal-body {
+            padding: 20px;
+            flex-grow: 1;
+            overflow-y: auto;
+        }
+
+        .modal-footer {
+            padding: 15px 20px;
+            background-color: #f8f9fa;
+            border-top: 1px solid #e9ecef;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .resize-handle {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 20px;
+            height: 20px;
+            cursor: nwse-resize;
+            background: linear-gradient(135deg, transparent 50%, #3498db 50%);
+            border-bottom-right-radius: 12px;
+        }
+
+        /* Animation Classes */
+        .fade-in {
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .slide-down {
+            animation: slideDown 0.4s ease-out;
+        }
+
+        .zoom-in {
+            animation: zoomIn 0.3s ease-out;
+        }
+
+        .bounce-in {
+            animation: bounceIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes zoomIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.05); opacity: 0.8; }
+            70% { transform: scale(0.9); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Theme Options */
+        .theme-default .modal-header {
+            background-color: #3498db;
+        }
+
+        .theme-dark .modal-header {
+            background-color: #2c3e50;
+        }
+
+        .theme-dark .modal {
+            background-color: #34495e;
+            color: white;
+        }
+
+        .theme-dark .modal-footer {
+            background-color: #2c3e50;
+            color: white;
+        }
+
+        .theme-success .modal-header {
+            background-color: #2ecc71;
+        }
+
+        .theme-warning .modal-header {
+            background-color: #f39c12;
+        }
+
+        .theme-danger .modal-header {
+            background-color: #e74c3c;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-window-maximize"></i> Custom Modal Builder</h1>
+            <p class="subtitle">Create dynamic popup modals with animations, draggable/resizable functionality, and theme options</p>
+        </header>
+
+        <div class="main-content">
+            <div class="builder-section">
+                <h2 class="section-title"><i class="fas fa-cogs"></i> Modal Configuration</h2>
+                
+                <div class="form-group">
+                    <label for="modalTitle">Modal Title</label>
+                    <input type="text" id="modalTitle" value="Welcome to Modal Builder">
+                </div>
+                
+                <div class="form-group">
+                    <label for="modalContent">Modal Content</label>
+                    <textarea id="modalContent">This is a dynamically created modal with custom content. You can configure its appearance, behavior, and animation using the options on this page.</textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="modalWidth">Modal Width</label>
+                    <input type="range" id="modalWidth" min="300" max="800" value="500">
+                    <span id="widthValue">500px</span>
+                </div>
+                
+                <div class="form-group">
+                    <label>Animation Type</label>
+                    <div class="radio-group">
+                        <div class="radio-item">
+                            <input type="radio" id="fade" name="animation" value="fade-in" checked>
+                            <label for="fade">Fade In</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" id="slide" name="animation" value="slide-down">
+                            <label for="slide">Slide Down</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" id="zoom" name="animation" value="zoom-in">
+                            <label for="zoom">Zoom In</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" id="bounce" name="animation" value="bounce-in">
+                            <label for="bounce">Bounce In</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Modal Features</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="draggable" checked>
+                            <label for="draggable">Draggable</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="resizable" checked>
+                            <label for="resizable">Resizable</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="showFooter">
+                            <label for="showFooter">Show Footer</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="modalTheme">Modal Theme</label>
+                    <select id="modalTheme">
+                        <option value="theme-default">Default (Blue)</option>
+                        <option value="theme-dark">Dark</option>
+                        <option value="theme-success">Success (Green)</option>
+                        <option value="theme-warning">Warning (Orange)</option>
+                        <option value="theme-danger">Danger (Red)</option>
+                    </select>
+                </div>
+                
+                <div class="button-group">
+                    <button class="btn-primary" id="createModal">
+                        <i class="fas fa-plus-circle"></i> Create Modal
+                    </button>
+                    <button class="btn-secondary" id="resetForm">
+                        <i class="fas fa-redo"></i> Reset
+                    </button>
+                </div>
+                
+                <button class="btn-preview" id="previewModal">
+                    <i class="fas fa-eye"></i> Preview Modal
+                </button>
+            </div>
+            
+            <div class="preview-section">
+                <h2 class="section-title"><i class="fas fa-eye"></i> Preview & Instructions</h2>
+                
+                <div class="preview-area">
+                    <i class="fas fa-window-restore"></i>
+                    <h3>Modal Preview</h3>
+                    <p>Your modal will appear here when you click "Preview Modal" or "Create Modal"</p>
+                    <p><strong>Features:</strong></p>
+                    <ul style="text-align: left; margin-top: 10px; color: #555;">
+                        <li>Drag the modal by its header</li>
+                        <li>Resize using the handle in the bottom-right corner</li>
+                        <li>Close with the X button or clicking outside the modal</li>
+                        <li>Try different animations and themes</li>
+                    </ul>
+                </div>
+                
+                <div style="margin-top: 30px;">
+                    <h3 class="section-title"><i class="fas fa-info-circle"></i> How to Use</h3>
+                    <ol style="padding-left: 20px; line-height: 1.6;">
+                        <li>Configure your modal using the options on the left</li>
+                        <li>Click "Preview Modal" to see it in action</li>
+                        <li>Click "Create Modal" to add it to the page</li>
+                        <li>You can create multiple modals at once</li>
+                        <li>Drag, resize, and interact with your modals</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Custom Modal Builder &copy; 2023 | Created with HTML, CSS, and JavaScript</p>
+        </footer>
+    </div>
+
+    <!-- Modal Overlay -->
+    <div class="modal-overlay" id="modalOverlay"></div>
+
+    <!-- Modal Template -->
+    <div class="modal" id="modalTemplate">
+        <div class="modal-header">
+            <div class="modal-title">Modal Title</div>
+            <button class="modal-close">&times;</button>
+        </div>
+        <div class="modal-body">
+            Modal content goes here...
+        </div>
+        <div class="modal-footer">
+            <button class="btn-secondary" style="padding: 8px 16px;">OK</button>
+            <button class="btn-primary" style="padding: 8px 16px; background-color: #95a5a6;">Cancel</button>
+        </div>
+        <div class="resize-handle"></div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const modalOverlay = document.getElementById('modalOverlay');
+        const modalTemplate = document.getElementById('modalTemplate');
+        const createModalBtn = document.getElementById('createModal');
+        const previewModalBtn = document.getElementById('previewModal');
+        const resetFormBtn = document.getElementById('resetForm');
+        const modalWidth = document.getElementById('modalWidth');
+        const widthValue = document.getElementById('widthValue');
+        const draggableCheck = document.getElementById('draggable');
+        const resizableCheck = document.getElementById('resizable');
+        const showFooterCheck = document.getElementById('showFooter');
+        
+        // State variables
+        let activeModal = null;
+        let isDragging = false;
+        let isResizing = false;
+        let offset = { x: 0, y: 0 };
+        let currentZIndex = 1000;
+        
+        // Update width value display
+        modalWidth.addEventListener('input', function() {
+            widthValue.textContent = `${this.value}px`;
+        });
+        
+        // Reset form to default values
+        resetFormBtn.addEventListener('click', function() {
+            document.getElementById('modalTitle').value = 'Welcome to Modal Builder';
+            document.getElementById('modalContent').value = 'This is a dynamically created modal with custom content. You can configure its appearance, behavior, and animation using the options on this page.';
+            modalWidth.value = 500;
+            widthValue.textContent = '500px';
+            document.getElementById('fade').checked = true;
+            draggableCheck.checked = true;
+            resizableCheck.checked = true;
+            showFooterCheck.checked = false;
+            document.getElementById('modalTheme').value = 'theme-default';
+        });
+        
+        // Create modal function
+        function createModal(isPreview = false) {
+            // Get form values
+            const title = document.getElementById('modalTitle').value;
+            const content = document.getElementById('modalContent').value;
+            const width = modalWidth.value;
+            const animation = document.querySelector('input[name="animation"]:checked').value;
+            const theme = document.getElementById('modalTheme').value;
+            const isDraggable = draggableCheck.checked;
+            const isResizable = resizableCheck.checked;
+            const showFooter = showFooterCheck.checked;
+            
+            // Create modal element
+            const modal = modalTemplate.cloneNode(true);
+            modal.id = '';
+            modal.style.width = `${width}px`;
+            modal.classList.add(theme);
+            
+            // Set modal content
+            modal.querySelector('.modal-title').textContent = title;
+            modal.querySelector('.modal-body').innerHTML = content.replace(/\n/g, '<br>');
+            
+            // Show/hide footer
+            if (!showFooter) {
+                modal.querySelector('.modal-footer').style.display = 'none';
+            }
+            
+            // Show/hide resize handle
+            if (!isResizable) {
+                modal.querySelector('.resize-handle').style.display = 'none';
+            }
+            
+            // Add animation class
+            modal.classList.add(animation);
+            
+            // Add modal to overlay
+            modalOverlay.appendChild(modal);
+            
+            // Show overlay and modal
+            modalOverlay.style.display = 'flex';
+            modal.style.display = 'flex';
+            
+            // Set modal position to center
+            const modalRect = modal.getBoundingClientRect();
+            modal.style.left = `${(window.innerWidth - modalRect.width) / 2}px`;
+            modal.style.top = `${(window.innerHeight - modalRect.height) / 2}px`;
+            
+            // Increment z-index for next modal
+            currentZIndex++;
+            modal.style.zIndex = currentZIndex;
+            
+            // Add event listeners
+            const closeBtn = modal.querySelector('.modal-close');
+            const okBtn = modal.querySelector('.modal-footer .btn-secondary');
+            const cancelBtn = modal.querySelector('.modal-footer .btn-primary');
+            
+            // Close modal function
+            function closeModal() {
+                modal.classList.remove(animation);
+                modal.classList.add('fade-in');
+                
+                setTimeout(() => {
+                    modal.remove();
+                    
+                    // Hide overlay if no more modals
+                    if (modalOverlay.children.length <= 1) {
+                        modalOverlay.style.display = 'none';
+                    }
+                }, 300);
+            }
+            
+            // Close modal events
+            closeBtn.addEventListener('click', closeModal);
+            
+            if (cancelBtn) {
+                cancelBtn.addEventListener('click', closeModal);
+            }
+            
+            if (okBtn) {
+                okBtn.addEventListener('click', () => {
+                    alert('OK button clicked!');
+                    closeModal();
+                });
+            }
+            
+            // Make modal draggable
+            if (isDraggable) {
+                const header = modal.querySelector('.modal-header');
+                header.style.cursor = 'move';
+                
+                header.addEventListener('mousedown', startDrag);
+                
+                function startDrag(e) {
+                    if (e.target.classList.contains('modal-close')) return;
+                    
+                    isDragging = true;
+                    modal.style.cursor = 'move';
+                    
+                    // Bring modal to front
+                    currentZIndex++;
+                    modal.style.zIndex = currentZIndex;
+                    
+                    const rect = modal.getBoundingClientRect();
+                    offset.x = e.clientX - rect.left;
+                    offset.y = e.clientY - rect.top;
+                    
+                    document.addEventListener('mousemove', drag);
+                    document.addEventListener('mouseup', stopDrag);
+                }
+                
+                function drag(e) {
+                    if (!isDragging) return;
+                    
+                    modal.style.left = `${e.clientX - offset.x}px`;
+                    modal.style.top = `${e.clientY - offset.y}px`;
+                }
+                
+                function stopDrag() {
+                    isDragging = false;
+                    modal.style.cursor = 'default';
+                    document.removeEventListener('mousemove', drag);
+                    document.removeEventListener('mouseup', stopDrag);
+                }
+            }
+            
+            // Make modal resizable
+            if (isResizable) {
+                const resizeHandle = modal.querySelector('.resize-handle');
+                
+                resizeHandle.addEventListener('mousedown', startResize);
+                
+                function startResize(e) {
+                    e.preventDefault();
+                    isResizing = true;
+                    
+                    // Bring modal to front
+                    currentZIndex++;
+                    modal.style.zIndex = currentZIndex;
+                    
+                    const startWidth = parseInt(getComputedStyle(modal).width, 10);
+                    const startHeight = parseInt(getComputedStyle(modal).height, 10);
+                    const startX = e.clientX;
+                    const startY = e.clientY;
+                    
+                    document.addEventListener('mousemove', resize);
+                    document.addEventListener('mouseup', stopResize);
+                    
+                    function resize(e) {
+                        if (!isResizing) return;
+                        
+                        const newWidth = startWidth + (e.clientX - startX);
+                        const newHeight = startHeight + (e.clientY - startY);
+                        
+                        // Set minimum size
+                        if (newWidth > 300 && newHeight > 200) {
+                            modal.style.width = `${newWidth}px`;
+                            modal.style.height = `${newHeight}px`;
+                        }
+                    }
+                    
+                    function stopResize() {
+                        isResizing = false;
+                        document.removeEventListener('mousemove', resize);
+                        document.removeEventListener('mouseup', stopResize);
+                    }
+                }
+            }
+            
+            // Close modal when clicking outside (on overlay)
+            modalOverlay.addEventListener('click', function(e) {
+                if (e.target === modalOverlay) {
+                    closeModal();
+                }
+            });
+            
+            // For preview mode, add a close button
+            if (isPreview) {
+                const closePreviewBtn = document.createElement('button');
+                closePreviewBtn.className = 'btn-primary';
+                closePreviewBtn.style.marginTop = '15px';
+                closePreviewBtn.innerHTML = '<i class="fas fa-times"></i> Close Preview';
+                closePreviewBtn.addEventListener('click', closeModal);
+                modal.querySelector('.modal-body').appendChild(closePreviewBtn);
+            }
+            
+            return modal;
+        }
+        
+        // Create modal button event
+        createModalBtn.addEventListener('click', function() {
+            createModal(false);
+        });
+        
+        // Preview modal button event
+        previewModalBtn.addEventListener('click', function() {
+            createModal(true);
+        });
+        
+        // Initialize with a sample modal
+        window.addEventListener('load', function() {
+            // Create a welcome modal after a short delay
+            setTimeout(() => {
+                // Set form values for welcome modal
+                document.getElementById('modalTitle').value = 'Welcome to Modal Builder';
+                document.getElementById('modalContent').value = 'This tool allows you to create custom modals with various features:\n\n• Dynamic content\n• Multiple animations\n• Draggable functionality\n• Resizable windows\n• Multiple theme options\n\nClick "Create Modal" to add more modals or "Preview Modal" to test configurations.';
+                modalWidth.value = 500;
+                widthValue.textContent = '500px';
+                document.getElementById('slide').checked = true;
+                draggableCheck.checked = true;
+                resizableCheck.checked = true;
+                showFooterCheck.checked = true;
+                document.getElementById('modalTheme').value = 'theme-default';
+                
+                // Create the welcome modal
+                createModal(false);
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
